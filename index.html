@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LevExpress - Marketplace Comunitário</title>
+    <!-- Tailwind CSS para um design lindo e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para os ícones do app -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Esconder barra de rolagem padrão para parecer mais com app nativo */
+        ::-webkit-scrollbar { display: none; }
+        body { -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans pb-16">
+
+    <!-- HEADER -->
+    <header class="bg-[#fff159] pt-3 pb-2 px-4 sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center justify-between gap-3 mb-2">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bars text-xl text-gray-700"></i>
+                <span class="font-bold text-lg text-blue-900 tracking-tight flex items-center gap-1">
+                    <i class="fa-solid fa-bolt text-yellow-600"></i>Lev<span class="font-light">Express</span>
+                </span>
+            </div>
+            <div class="flex items-center gap-3 text-xl text-gray-700">
+                <!-- Perfil / Cadastro Simplificado -->
+                <button onclick="openAuthModal()" class="relative p-1">
+                    <i class="fa-regular fa-user text-lg"></i>
+                    <span id="user-status-dot" class="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span>
+                </button>
+                <!-- Carrinho -->
+                <button onclick="toggleCart()" class="relative p-1">
+                    <i class="fa-solid fa-cart-shopping text-lg"></i>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+            </div>
+        </div>
+        <!-- Barra de Busca -->
+        <div class="relative mt-2">
+            <input type="text" id="search-input" oninput="searchProducts()" placeholder="Buscar no LevExpress..." class="w-full bg-white py-2 pl-10 pr-4 rounded-full text-sm shadow-inner focus:outline-none text-gray-800">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+        </div>
+        <!-- Localização -->
+        <div onclick="openAddressModal()" class="flex items-center gap-1 text-xs text-gray-700 mt-2 bg-yellow-100/60 p-2 rounded-lg cursor-pointer hover:bg-yellow-200/50 transition-colors">
+            <i class="fa-solid fa-location-dot text-red-500"></i>
+            <span id="display-address" class="truncate font-medium">Cadastrar Endereço de Entrega</span>
+            <i class="fa-solid fa-chevron-right text-[10px] ml-auto text-gray-400"></i>
+        </div>
+    </header>
+
+    <!-- BANNER INFORMATIVO -->
+    <div class="p-2">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 h-28 rounded-xl flex items-center justify-between p-4 text-white shadow-sm">
+            <div>
+                <h3 class="font-bold text-base">Marketplace Comunitário</h3>
+                <p class="text-[11px] opacity-90">Crie sua conta rapidinho, tire fotos e comece a vender!</p>
+            </div>
+            <i class="fa-solid fa-users text-3xl opacity-30"></i>
+        </div>
+    </div>
+
+    <!-- CATEGORIAS -->
+    <div class="p-4 overflow-x-auto flex gap-6 bg-white my-1 border-y border-gray-200">
+        <button onclick="filterCategory('todos')" class="flex flex-col items-center flex-shrink-0 gap-1">
+            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-blue-500 text-lg shadow-sm"><i class="fa-solid fa-border-all"></i></div>
+            <span class="text-xs text-gray-600">Todos</span>
+        </button>
+        <button onclick="filterCategory('Brinquedos')" class="flex flex-col items-center flex-shrink-0 gap-1">
+            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-red-500 text-lg shadow-sm"><i class="fa-solid fa-gamepad"></i></div>
+            <span class="text-xs text-gray-600">Brinquedos</span>
+        </button>
+        <button onclick="filterCategory('Brinquedos Eletrônicos')" class="flex flex-col items-center flex-shrink-0 gap-1">
+            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-cyan-500 text-lg shadow-sm"><i class="fa-solid fa-robot"></i></div>
+            <span class="text-xs text-gray-600">Brinq. Eletrônicos</span>
+        </button>
+        <button onclick="filterCategory('Fantasias')" class="flex flex-col items-center flex-shrink-0 gap-1">
+            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-pink-500 text-lg shadow-sm"><i class="fa-solid fa-mask"></i></div>
+            <span class="text-xs text-gray-600">Fantasias</span>
+        </button>
+        <button onclick="filterCategory('Calçados')" class="flex flex-col items-center flex-shrink-0 gap-1">
+            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-amber-600 text-lg shadow-sm"><i class="fa-solid fa-shoe-prints"></i></div>
+            <span class="text-xs text-gray-600">Calçados</span>
+        </button>
+        <button onclick="filterCategory('Celulares')" class="flex flex-col items-center flex-shrink-0 gap-1">
+            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-green-500 text-lg shadow-sm"><i class="fa-solid fa-mobile-screen-button"></i></div>
+            <span class="text-xs text-gray-600">Celulares</span>
+        </button>
+        <button onclick="filterCategory('Informática')" class="flex flex-col items-center flex-shrink-0 gap-1">
+            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-purple-500 text-lg shadow-sm"><i class="fa-solid fa-laptop"></i></div>
+            <span class="text-xs text-gray-600">Informática</span>
+        </button>
+    </div>
+
+    <!-- ÁREA PRINCIPAL / LISTA DE PRODUTOS -->
+    <main class="p-3" id="app-content">
+        <div class="flex justify-between items-center mb-3 px-1">
+            <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Feed da Comunidade</h2>
+            <button onclick="clearAllProducts()" class="text-xs text-red-500 font-medium hover:underline"><i class="fa-solid fa-trash-can mr-1"></i>Limpar Vitrine</button>
+        </div>
+        
+        <!-- Grid de Produtos -->
+        <div id="products-grid" class="grid grid-cols-2 gap-2"></div>
+    </main>
+
+    <!-- MODAL DE CADASTRO SIMPLIFICADO (USUÁRIO) -->
+    <div id="auth-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex flex-col justify-end">
+        <div class="bg-white rounded-t-2xl p-5 flex flex-col space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-gray-800 text-lg">Cadastro Rápido</h3>
+                <button onclick="closeAuthModal()" class="text-gray-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="auth-logged-out" class="space-y-4">
+                <p class="text-xs text-gray-500">Identifique-se em segundos para poder anunciar e realizar compras na plataforma.</p>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Seu Nome Completo / Apelido</label>
+                    <input type="text" id="user-name-input" placeholder="Ex: Maria Souza" class="w-full p-2.5 border rounded-lg focus:outline-blue-500 text-sm text-gray-700">
+                </div>
+                <button onclick="saveUserProfile()" class="w-full bg-blue-500 text-white py-2.5 rounded-lg font-semibold shadow active:bg-blue-600 transition-colors">Criar Minha Conta</button>
+            </div>
+            <div id="auth-logged-in" class="hidden space-y-3 py-2 text-center">
+                <i class="fa-regular fa-circle-check text-green-500 text-4xl"></i>
+                <p class="text-sm text-gray-700">Você está logado como: <strong id="logged-user-name"></strong></p>
+                <button onclick="logoutUser()" class="text-xs text-red-500 font-semibold underline">Sair da Conta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ENDEREÇO -->
+    <div id="address-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex flex-col justify-end">
+        <div class="bg-white rounded-t-2xl p-5 flex flex-col space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-gray-800 text-lg">Definir Local de Entrega</h3>
+                <button onclick="closeAddressModal()" class="text-gray-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Endereço Completo</label>
+                <input type="text" id="address-input" placeholder="Ex: Rua das Flores, 123 - Bairro Centro, Cidade/SP" class="w-full p-2.5 border rounded-lg focus:outline-blue-500 text-sm text-gray-700">
+            </div>
+            <button onclick="saveAddress()" class="w-full bg-blue-500 text-white py-2.5 rounded-lg font-semibold shadow active:bg-blue-600 transition-colors">Salvar Endereço</button>
+        </div>
+    </div>
+
+    <!-- TELA DE DETALHES DO PRODUTO (MODAL) -->
+    <div id="product-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex flex-col justify-end">
+        <div class="bg-white rounded-t-2xl max-h-[90vh] overflow-y-auto p-4 flex flex-col">
+            <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4 cursor-pointer" onclick="closeModal()"></div>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- TELA DO CARRINHO DE COMPRAS -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex flex-col justify-end">
+        <div class="bg-white rounded-t-2xl max-h-[85vh] overflow-y-auto p-4 flex flex-col">
+            <div class="flex justify-between items-center border-b pb-3 mb-3">
+                <h3 class="font-bold text-lg text-gray-800">Seu Carrinho</h3>
+                <button onclick="toggleCart()" class="text-gray-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="cart-items" class="space-y-3 overflow-y-auto flex-1"></div>
+            <div class="border-t pt-3 mt-3">
+                <div class="bg-gray-50 p-2 rounded-lg mb-3 text-xs text-gray-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-truck text-blue-500"></i>
+                    <span class="truncate"><strong>Entrega em:</strong> <span id="cart-address-display">Não informado</span></span>
+                </div>
+                <div class="flex justify-between font-bold text-lg text-gray-800 mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total">R$ 0,00</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-blue-500 text-white py-3 rounded-lg font-semibold shadow-md active:bg-blue-600 transition-colors">Confirmar e Finalizar Pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA DE CADASTRO DE PRODUTO (VENDER) -->
+    <div id="sell-screen" class="p-4 hidden">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Criar Novo Anúncio</h2>
+        <form id="sell-form" onsubmit="createProduct(event)" class="space-y-4 bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nome do Produto</label>
+                <input type="text" id="form-title" required placeholder="Ex: Pelúcia Urso Gigante" class="w-full p-2 border rounded-lg focus:outline-blue-500 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Preço (R$)</label>
+                    <input type="number" id="form-price" step="0.01" required placeholder="0.00" class="w-full p-2 border rounded-lg focus:outline-blue-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Categoria</label>
+                    <select id="form-category" class="w-full p-2 border rounded-lg focus:outline-blue-500 text-sm">
+                        <option value="Brinquedos">Brinquedos</option>
+                        <option value="Brinquedos Eletrônicos">Brinquedos Eletrônicos</option>
+                        <option value="Fantasias">Fantasias</option>
+                        <option value="Calçados">Calçados</option>
+                        <option value="Celulares">Celulares</option>
+                        <option value="Informática">Informática</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Foto do Item</label>
+                <div class="space-y-2">
+                    <!-- Botão de Captura Real da Câmera -->
+                    <label class="w-full flex items-center justify-center gap-2 bg-gray-50 hover:bg-gray-100 text-gray-700 font-medium py-3 px-4 border border-dashed border-gray-300 rounded-lg cursor-pointer text-sm transition-colors shadow-sm">
+                        <i class="fa-solid fa-camera text-lg text-blue-500"></i>
+                        <span id="camera-status">Tirar Foto do Aparelho</span>
+                        <input type="file" id="form-camera-file" accept="image/*" capture="environment" onchange="handleCameraPhoto(this)" class="hidden">
+                    </label>
+                    <div class="text-center text-[11px] text-gray-400">ou preencha com a URL de uma foto pronta:</div>
+                    <input type="url" id="form-image" placeholder="https://exemplo.com/foto.jpg" class="w-full p-2 border rounded-lg focus:outline-blue-500 text-xs">
+                </div>
+                <!-- Miniatura do Preview da Foto Tirada -->
+                <div id="photo-preview-container" class="hidden mt-3 border rounded-lg p-2 bg-gray-50 flex items-center gap-3 animate-pulse">
+                    <img id="photo-preview" src="" class="w-16 h-16 object-cover rounded bg-white border shadow-inner">
+                    <span class="text-xs text-green-600 font-semibold flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Foto anexada!</span>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
+                <textarea id="form-desc" rows="3" required placeholder="Detalhes sobre conservação, tamanho, tempo de uso..." class="w-full p-2 border rounded-lg focus:outline-blue-500 text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-blue-500 text-white py-2.5 rounded-lg font-semibold shadow active:bg-blue-600 transition-colors">Publicar Anúncio Coletivo</button>
+        </form>
+    </div>
+
+    <!-- NAVEGAÇÃO INFERIOR -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 py-2 px-6 flex justify-between items-center z-40 shadow-lg">
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-blue-500 text-xs font-medium transition-colors">
+            <i class="fa-solid fa-house text-lg mb-0.5"></i>Início
+        </button>
+        <button onclick="switchTab('sell')" id="nav-sell" class="flex flex-col items-center text-gray-400 text-xs font-medium transition-colors">
+            <i class="fa-solid fa-circle-plus text-lg mb-0.5"></i>Anunciar Item
+        </button>
+        <button onclick="toggleCart()" class="flex flex-col items-center text-gray-400 text-xs font-medium transition-colors">
+            <i class="fa-solid fa-cart-shopping text-lg mb-0.5"></i>Carrinho
+        </button>
+    </nav>
+
+    <!-- LOGIC / JAVASCRIPT -->
+    <script>
+        const DB_KEY = 'levexpress_db_marketplace_v3';
+        const CART_KEY = 'levexpress_db_carrinho_v3';
+        const ADDR_KEY = 'levexpress_db_endereco_v3';
+        const USER_KEY = 'levexpress_db_usuario_v3';
+
+        // Inicializadores de armazenamento limpo
+        if (!localStorage.getItem(DB_KEY)) localStorage.setItem(DB_KEY, JSON.stringify([]));
+        if (!localStorage.getItem(CART_KEY)) localStorage.setItem(CART_KEY, JSON.stringify([]));
+        if (!localStorage.getItem(ADDR_KEY)) localStorage.setItem(ADDR_KEY, '');
+        if (!localStorage.getItem(USER_KEY)) localStorage.setItem(USER_KEY, '');
+
+        let currentCategory = 'todos';
+        let capturedImageBase64 = ''; 
+
+        // CONTROLE DO USUÁRIO / CADASTRO
+        function openAuthModal() {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            const user = localStorage.getItem(USER_KEY);
+            if (user) {
+                document.getElementById('auth-logged-out').classList.add('hidden');
+                document.getElementById('auth-logged-in').classList.remove('hidden');
+                document.getElementById('logged-user-name').innerText = user;
+            } else {
+                document.getElementById('auth-logged-out').classList.remove('hidden');
+                document.getElementById('auth-logged-in').classList.add('hidden');
+            }
+        }
+        function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        
+        function saveUserProfile() {
+            const name = document.getElementById('user-name-input').value.trim();
+            if(!name) return alert("Insira o seu nome para salvar.");
+            localStorage.setItem(USER_KEY, name);
+            updateUserUI();
+            closeAuthModal();
+        }
+
+        function logoutUser() {
+            localStorage.setItem(USER_KEY, '');
+            updateUserUI();
+            closeAuthModal();
+        }
+
+        function updateUserUI() {
+            const user = localStorage.getItem(USER_KEY);
+            const dot = document.getElementById('user-status-dot');
+            if(user) {
+                dot.className = "absolute top-1 right-1 w-2.5 h-2.5 bg-green-500 rounded-full";
+            } else {
+                dot.className = "absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full";
+            }
+        }
+
+        // ENDEREÇOS
+        function openAddressModal() { document.getElementById('address-modal').classList.remove('hidden'); }
+        function closeAddressModal() { document.getElementById('address-modal').classList.add('hidden'); }
+        
+        function saveAddress() {
+            const addr = document.getElementById('address-input').value.trim();
+            if (!addr) return alert("Escreva um endereço válido.");
+            localStorage.setItem(ADDR_KEY, addr);
+            updateAddressDisplay();
+            closeAddressModal();
+        }
+
+        function updateAddressDisplay() {
+            const addr = localStorage.getItem(ADDR_KEY);
+            document.getElementById('display-address').innerText = addr ? "Enviar para: " + addr : "Cadastrar Endereço de Entrega";
+            document.getElementById('cart-address-display').innerText = addr ? addr : "Não informado";
+        }
+
+        // CONVERSOR DE FOTO PARA CÂMERA
+        function handleCameraPhoto(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    capturedImageBase64 = e.target.result;
+                    document.getElementById('photo-preview').src = capturedImageBase64;
+                    document.getElementById('photo-preview-container').classList.remove('hidden');
+                    document.getElementById('camera-status').innerText = "Substituir Imagem 📸";
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // RENDERIZAÇÃO DA VITRINE DE PRODUTOS
+        function renderProducts(filterText = '') {
+            const products = JSON.parse(localStorage.getItem(DB_KEY));
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => {
+                const matchesCategory = currentCategory === 'todos' || p.category === currentCategory;
+                const matchesSearch = p.title.toLowerCase().includes(filterText.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-2 text-center py-12 px-4 text-gray-400">
+                        <i class="fa-solid fa-basket-shopping text-4xl mb-2 text-gray-300"></i>
+                        <p class="text-sm">Nenhum item nesta categoria!</p>
+                        <p class="text-xs text-gray-400 mt-1">Toque em "Anunciar Item" para estrear este espaço.</p>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                grid.innerHTML += `
+                    <div onclick="openProduct(${p.id})" class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200 flex flex-col active:scale-95 transition-transform cursor-pointer">
+                        <img src="${p.image}" alt="${p.title}" class="w-full h-36 object-cover bg-gray-50">
+                        <div class="p-3 flex-1 flex flex-col justify-between space-y-1">
+                            <div>
+                                <span class="text-[9px] bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">${p.category}</span>
+                                <h3 class="text-xs text-gray-800 font-medium line-clamp-2 mt-1">${p.title}</h3>
+                                <div class="text-[10px] text-gray-400 truncate mt-0.5"><i class="fa-regular fa-circle-user mr-1"></i>De: ${p.seller}</div>
+                            </div>
+                            <div class="pt-2">
+                                <div class="text-base font-extrabold text-gray-900">R$ ${p.price.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+                                <div class="flex justify-between items-center mt-1 pt-1 border-t border-gray-100">
+                                    <span class="text-[9px] text-gray-400">Ref: ${p.id.toString().slice(-4)}</span>
+                                    <button onclick="event.stopPropagation(); deleteSingleProduct(${p.id})" class="text-red-400 hover:text-red-600 text-xs p-1"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function searchProducts() {
+            renderProducts(document.getElementById('search-input').value);
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            switchTab('home');
+            renderProducts();
+        }
+
+        function switchTab(tab) {
+            const mainContent = document.getElementById('app-content');
+            const sellScreen = document.getElementById('sell-screen');
+            const navHome = document.getElementById('nav-home');
+            const navSell = document.getElementById('nav-sell');
+
+            if (tab === 'home') {
+                mainContent.classList.remove('hidden');
+                sellScreen.classList.add('hidden');
+                navHome.className = "flex flex-col items-center text-blue-500 text-xs font-medium";
+                navSell.className = "flex flex-col items-center text-gray-400 text-xs font-medium";
+                renderProducts();
+            } else if (tab === 'sell') {
+                // Bloqueio amigável para exigir cadastro antes de vender
+                const activeUser = localStorage.getItem(USER_KEY);
+                if (!activeUser) {
+                    alert("Atenção: Cadastre seu perfil no canto superior direito antes de postar um produto!");
+                    openAuthModal();
+                    return;
+                }
+                mainContent.classList.add('hidden');
+                sellScreen.classList.remove('hidden');
+                navHome.className = "flex flex-col items-center text-gray-400 text-xs font-medium";
+                navSell.className = "flex flex-col items-center text-blue-500 text-xs font-medium";
+            }
+        }
+
+        function openProduct(id) {
+            const products = JSON.parse(localStorage.getItem(DB_KEY));
+            const p = products.find(prod => prod.id === id);
+            const modal = document.getElementById('product-modal');
+            const content = document.getElementById('modal-content');
+
+            content.innerHTML = `
+                <img src="${p.image}" class="w-full h-60 object-cover rounded-xl mb-3 bg-gray-50 border shadow-sm">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-bold uppercase tracking-wider">${p.category}</span>
+                    <span class="text-xs text-gray-500"><i class="fa-solid fa-store mr-1 text-gray-400"></i>Vendedor: <strong>${p.seller}</strong></span>
+                </div>
+                <h2 class="text-base font-bold text-gray-800">${p.title}</h2>
+                
+                <div class="my-3">
+                    <span class="text-2xl font-black text-gray-900">R$ ${p.price.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
+                </div>
+
+                <div class="bg-gray-50 p-3 rounded-lg mb-4 border border-gray-100">
+                    <h4 class="font-bold text-[11px] uppercase text-gray-400 mb-0.5">Descrição do Item</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">${p.desc}</p>
+                </div>
+
+                <button onclick="addToCart(${p.id})" class="w-full bg-blue-500 text-white py-3 rounded-xl font-semibold shadow active:bg-blue-600 transition-colors">Adicionar ao Carrinho</button>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+        // SALVAR NOVO ITEM POSTADO POR QUALQUER PESSOA
+        function createProduct(e) {
+            e.preventDefault();
+            const products = JSON.parse(localStorage.getItem(DB_KEY));
+            const currentUser = localStorage.getItem(USER_KEY) || 'Anônimo';
+            
+            const title = document.getElementById('form-title').value;
+            const price = parseFloat(document.getElementById('form-price').value);
+            const category = document.getElementById('form-category').value;
+            const urlImage = document.getElementById('form-image').value;
+            const desc = document.getElementById('form-desc').value;
+
+            // Prioriza foto real tirada pela câmera, depois link, senão coloca uma padrão
+            let finalImage = "https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=400";
+            if (capturedImageBase64) {
+                finalImage = capturedImageBase64;
+            } else if (urlImage) {
+                finalImage = urlImage;
+            }
+
+            const newProduct = {
+                id: Date.now(),
+                seller: currentUser,
+                title,
+                price,
+                category,
+                image: finalImage,
+                desc
+            };
+
+            products.unshift(newProduct);
+            localStorage.setItem(DB_KEY, JSON.stringify(products));
+            
+            // Limpa formulário
+            document.getElementById('sell-form').reset();
+            capturedImageBase64 = '';
+            document.getElementById('photo-preview-container').classList.add('hidden');
+            document.getElementById('camera-status').innerText = "Tirar Foto do Aparelho";
+
+            alert(`Parabéns! Seu anúncio foi publicado com o perfil de ${currentUser}!`);
+            switchTab('home');
+        }
+
+        function deleteSingleProduct(id) {
+            if (confirm("Remover esse anúncio da vitrine comum?")) {
+                let products = JSON.parse(localStorage.getItem(DB_KEY));
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem(DB_KEY, JSON.stringify(products));
+                renderProducts();
+            }
+        }
+
+        function clearAllProducts() {
+            if (confirm("Deseja deletar TODOS os itens cadastrados no marketplace?")) {
+                localStorage.setItem(DB_KEY, JSON.stringify([]));
+                renderProducts();
+            }
+        }
+
+        // OPERAÇÕES DO CARRINHO
+        function toggleCart() {
+            const cartModal = document.getElementById('cart-modal');
+            cartModal.classList.toggle('hidden');
+            if (!cartModal.classList.contains('hidden')) renderCart();
+        }
+
+        function addToCart(id) {
+            const products = JSON.parse(localStorage.getItem(DB_KEY));
+            const cart = JSON.parse(localStorage.getItem(CART_KEY));
+            const prod = products.find(p => p.id === id);
+
+            cart.push(prod);
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            updateCartCount();
+            closeModal();
+            alert("Produto adicionado!");
+        }
+
+        function removeFromCart(index) {
+            const cart = JSON.parse(localStorage.getItem(CART_KEY));
+            cart.splice(index, 1);
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            renderCart();
+            updateCartCount();
+        }
+
+        function renderCart() {
+            const cart = JSON.parse(localStorage.getItem(CART_KEY));
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            container.innerHTML = '';
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-center py-6 text-gray-400 text-xs">Seu carrinho está sem itens.</p>';
+                totalEl.innerText = "R$ 0,00";
+                return;
+            }
+
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                container.innerHTML += `
+                    <div class="flex gap-3 items-center bg-gray-50 p-2 rounded-lg border">
+                        <img src="${item.image}" class="w-12 h-12 object-cover rounded bg-white">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs font-semibold text-gray-800 truncate">${item.title}</h4>
+                            <div class="text-[9px] text-gray-400">Vendedor: ${item.seller}</div>
+                            <div class="text-xs font-bold text-gray-900 mt-0.5">R$ ${item.price.toFixed(2)}</div>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 p-2"><i class="fa-solid fa-trash-can text-sm"></i></button>
+                    </div>
+                `;
+            });
+            totalEl.innerText = `R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem(CART_KEY));
+            const countEl = document.getElementById('cart-count');
+            if (cart.length > 0) {
+                countEl.innerText = cart.length;
+                countEl.classList.remove('hidden');
+            } else {
+                countEl.classList.add('hidden');
+            }
+        }
+
+        function checkout() {
+            const deliveryAddr = localStorage.getItem(ADDR_KEY);
+            const user = localStorage.getItem(USER_KEY);
+            
+            if(!user) {
+                alert("Por favor, identifique-se na conta para finalizar o pedido.");
+                toggleCart();
+                openAuthModal();
+                return;
+            }
+            if (!deliveryAddr) {
+                alert("É necessário definir o endereço de entrega antes de fechar a compra.");
+                toggleCart();
+                openAddressModal();
+                return;
+            }
+            
+            alert(`Sucesso, ${user}!\n\nPedido gerado no LevExpress!\nOs itens serão coletados com os vendedores e encaminhados para:\n"${deliveryAddr}"`);
+            localStorage.setItem(CART_KEY, JSON.stringify([]));
+            updateCartCount();
+            toggleCart();
+        }
+
+        // Ativação Inicial das Rotinas
+        renderProducts();
+        updateCartCount();
+        updateAddressDisplay();
+        updateUserUI();
+    </script>
+</body>
+</html>
